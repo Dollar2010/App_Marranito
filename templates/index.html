@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{# Formatos de visualizacion solamente: no calculan nada. #}
+{% macro pesos(v) -%}
+$ {{ "{:,}".format(v).replace(",", ".") }}
+{%- endmacro %}
+
+{% macro porcentaje(v) -%}
+{{ "{:.1f}".format(v).replace(".", ",") }} %
+{%- endmacro %}
+
+{% macro etiqueta_semaforo(s) -%}
+{% if s == "verde" %}En orden{% else %}Revisar{% endif %}
+{%- endmacro %}
+
+{% block contenido %}
+<section class="main">
+
+  <h1 class="mes-titulo">
+    <small>Resumen del mes</small>
+    {{ mes }}
+  </h1>
+
+  <!-- Cifras del mes: ingresos, gastos, disfrute, ahorro y saldo (AC 2.1) -->
+  <div class="cifras">
+    <div class="cifra">
+      <div class="cifra-etiqueta">Ingresos</div>
+      <div class="cifra-valor">{{ pesos(ingreso) }}</div>
+    </div>
+    <div class="cifra">
+      <div class="cifra-etiqueta">Esenciales</div>
+      <div class="cifra-valor">{{ pesos(esenciales) }}</div>
+    </div>
+    <div class="cifra">
+      <div class="cifra-etiqueta">Disfrute</div>
+      <div class="cifra-valor">{{ pesos(disfrute) }}</div>
+    </div>
+    <div class="cifra">
+      <div class="cifra-etiqueta">Ahorro e inversion</div>
+      <div class="cifra-valor">{{ pesos(ahorro) }}</div>
+    </div>
+    <div class="cifra destacada">
+      <div class="cifra-etiqueta">Saldo del mes</div>
+      <div class="cifra-valor">{{ pesos(saldo) }}</div>
+    </div>
+  </div>
+
+  <!-- Regla 50/30/20 con semaforo por categoria (AC 2.2 y 2.3) -->
+  <h2 class="tarjeta-titulo">Regla 50 / 30 / 20</h2>
+  <div class="indicadores">
+
+    <div class="indicador">
+      <div class="indicador-cabecera">
+        <div>
+          <div class="indicador-nombre">Esenciales sobre ingresos</div>
+          <div class="indicador-meta">Meta: hasta 50 %</div>
+        </div>
+        <span class="semaforo {{ semaforo_esenciales }}">{{ etiqueta_semaforo(semaforo_esenciales) }}</span>
+      </div>
+      <div class="indicador-porcentaje">{{ porcentaje(porcentaje_esenciales) }}</div>
+      <div class="barra">
+        <div class="barra-relleno {{ semaforo_esenciales }}" style="width: {{ porcentaje_esenciales }}%"></div>
+      </div>
+    </div>
+
+    <div class="indicador">
+      <div class="indicador-cabecera">
+        <div>
+          <div class="indicador-nombre">Disfrute sobre ingresos</div>
+          <div class="indicador-meta">Meta: hasta 30 %</div>
+        </div>
+        <span class="semaforo {{ semaforo_disfrute }}">{{ etiqueta_semaforo(semaforo_disfrute) }}</span>
+      </div>
+      <div class="indicador-porcentaje">{{ porcentaje(porcentaje_disfrute) }}</div>
+      <div class="barra">
+        <div class="barra-relleno {{ semaforo_disfrute }}" style="width: {{ porcentaje_disfrute }}%"></div>
+      </div>
+    </div>
+
+    <div class="indicador">
+      <div class="indicador-cabecera">
+        <div>
+          <div class="indicador-nombre">Ahorro e inversion sobre ingresos</div>
+          <div class="indicador-meta">Meta: al menos 20 %</div>
+        </div>
+        <span class="semaforo {{ semaforo_ahorro }}">{{ etiqueta_semaforo(semaforo_ahorro) }}</span>
+      </div>
+      <div class="indicador-porcentaje">{{ porcentaje(porcentaje_ahorro) }}</div>
+      <div class="barra">
+        <div class="barra-relleno {{ semaforo_ahorro }}" style="width: {{ porcentaje_ahorro }}%"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="nota">Los porcentajes se calculan sobre el total de ingresos del mes. Si no hay movimientos del mes, todos los totales y porcentajes aparecen en cero.</p>
+
+  <div class="enlaces">
+    <a href="/movimientos">Ir a movimientos</a>
+  </div>
+
+</section>
+{% endblock %}

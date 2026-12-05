@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<section class="main">
+
+  <!-- Mensajes de exito (flash categoria ok) -->
+  {% with mensajes = get_flashed_messages(category_filter=["ok"]) %}
+    {% if mensajes %}
+      {% for m in mensajes %}
+        <div class="alerta ok"><span>&#10003;</span> {{ m }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <!-- Mensajes de error visibles (flash categoria error) -->
+  {% with mensajes = get_flashed_messages(category_filter=["error"]) %}
+    {% if mensajes %}
+      {% for m in mensajes %}
+        <div class="alerta error"><span>&#10007;</span> {{ m }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <!-- Formulario de registro manual -->
+  <div class="tarjeta">
+    <h2>Registrar movimiento</h2>
+    <form method="POST" action="/movimientos" class="formulario" novalidate>
+      <div class="campo">
+        <label for="fecha">Fecha</label>
+        <input type="date" id="fecha" name="fecha" value="{{ fecha or '' }}" required>
+      </div>
+      <div class="campo">
+        <label for="descripcion">Descripcion</label>
+        <input type="text" id="descripcion" name="descripcion" value="{{ descripcion or '' }}"
+          placeholder="Ej. sueldo de diciembre" required>
+      </div>
+      <div class="campo">
+        <label for="valor">Valor (COP)</label>
+        <input type="number" id="valor" name="valor" min="0" step="1" value="{{ valor or '' }}" placeholder="0" required>
+      </div>
+      <div class="campo">
+        <label for="categoria">Categoria</label>
+        <select id="categoria" name="categoria" required>
+          <option value="">Selecciona una categoria</option>
+          <option value="ingreso" {% if categoria == 'ingreso' %}selected{% endif %}>Ingreso</option>
+          <option value="esenciales" {% if categoria == 'esenciales' %}selected{% endif %}>Esenciales</option>
+          <option value="disfrute" {% if categoria == 'disfrute' %}selected{% endif %}>Disfrute</option>
+          <option value="ahorro" {% if categoria == 'ahorro' %}selected{% endif %}>Ahorro</option>
+          <option value="imprevistos" {% if categoria == 'imprevistos' %}selected{% endif %}>Imprevistos</option>
+        </select>
+      </div>
+      <button type="submit" class="boton boton-primario boton-enviar">Guardar movimiento</button>
+    </form>
+  </div>
+
+  <!-- Importador de extracto CSV -->
+  <div class="tarjeta">
+    <h2>Importar extracto bancario (CSV)</h2>
+    <p>Archivo con separador ";" y columnas: fecha, descripcion, valor, saldo. La columna saldo se ignora.</p>
+    <form method="POST" action="/movimientos/importar" enctype="multipart/form-data" class="importador" novalidate>
+      <input type="file" name="archivo" accept=".csv" required>
+      <button type="submit" class="boton boton-secundario">Importar movimientos</button>
+    </form>
+  </div>
+
+  <!-- Lista de movimientos del mes -->
+  <div class="tarjeta">
+    <h2>Movimientos de {{ mes }}</h2>
+    {% if movimientos %}
+      <div class="tabla-wrap">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Tipo</th>
+              <th>Categoria</th>
+              <th>Valor</th>
+              <th>Descripcion</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in movimientos %}
+            <tr>
+              <td>{{ m.fecha }}</td>
+              <td><span class="pill {{ m.tipo }}">{{ m.tipo }}</span></td>
+              <td><span class="pill cat-{{ m.categoria }}">{{ m.categoria }}</span></td>
+              <td class="valor">$ {{ m.valor }}</td>
+              <td>{{ m.descripcion }}</td>
+              <td><span class="pill {{ m.estado | replace(' ', '-') }}">{{ m.estado }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="vacio">Aun no hay movimientos registrados en {{ mes }}.</div>
+    {% endif %}
+  </div>
+
+  <div class="enlaces">
+    <a href="/">Resumen del mes</a>
+  </div>
+
+</section>
+{% endblock %}

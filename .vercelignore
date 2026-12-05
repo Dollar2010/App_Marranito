@@ -1,0 +1,13 @@
+datos.db
+__pycache__/
+.opencode/
+Insumos/
+.git/
+.vercel/
+AGENTS.md
+SPEC.md
+PLAN.md
+NEGOCIO.md
+QA.md
+BITACORA.md
+DISEÑO.md
